@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizational Behaviour Quiz</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f4f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .quiz-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    width: 90%;
+    max-width: 600px;
+    padding: 20px 30px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+  }
+
+  .question {
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #222;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .option {
+    background: #f7f9fc;
+    border: 1px solid #d1d9e6;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin: 6px 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option:hover {
+    background: #e6f0ff;
+  }
+
+  .option.selected {
+    background: #cfe2ff;
+    border-color: #6ca0ff;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  button {
+    background: #0078ff;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #005ec2;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .result {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .wrong-questions {
+    margin-top: 15px;
+    background: #ffe8e8;
+    border-radius: 8px;
+    padding: 10px;
+    color: #333;
+  }
+
+  .wrong-questions h3 {
+    margin-bottom: 5px;
+    color: #c00;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Organizational Behaviour Quiz</h1>
+  <div id="quiz"></div>
+  <div class="buttons">
+    <button id="nextBtn">Next</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div class="result hidden" id="result"></div>
+  <div class="wrong-questions hidden" id="wrongList"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Which of the following are core aspects of Organizational Behaviour?",
+    options: ["Individual Behavioural Dynamics", "Interpersonal and Group Dynamics", "Organizational Dynamics", "All of the above."],
+    answer: "All of the above."
+  },
+  {
+    q: "Who are the potential beneficiaries of a course in Organizational Behaviour?",
+    options: ["HR Professionals", "Management Students", "Psychology students", "All of the above"],
+    answer: "All of the above"
+  },
+  {
+    q: "It is important to understand human behaviour in general to understand their behaviour in workplace.",
+    options: ["True", "False"],
+    answer: "True"
+  },
+  {
+    q: "Perception, learning and personality are attributes of Individual Behavioural Dynamics.",
+    options: ["True", "False"],
+    answer: "True"
+  },
+  {
+    q: "The process of giving meaning to sensory stimuli through organizing and interpreting is called:",
+    options: ["Sensation", "Perception", "Sublimation", "Organization"],
+    answer: "Perception"
+  },
+  {
+    q: "Organizational structure is a part of Interpersonal and Group dynamics.",
+    options: ["True", "False"],
+    answer: "False"
+  },
+  {
+    q: "People differ in their level of trustworthiness.",
+    options: ["True", "False"],
+    answer: "True"
+  },
+  {
+    q: "Which field can be called as the mother of Organizational behaviour?",
+    options: ["Anthropology", "Economics", "Industrial Psychology", "Law"],
+    answer: "Industrial Psychology"
+  },
+  {
+    q: "Perception is highly objective.",
+    options: ["True", "False"],
+    answer: "False"
+  },
+  {
+    q: "More output for less input or being able to provide optimal output for a given input is called:",
+    options: ["Effectiveness", "Productivity", "Efficiency", "Motivation"],
+    answer: "Efficiency"
+  }
+];
+
+let shuffledQuestions, currentQuestionIndex, score, wrongAnswers;
+
+function shuffleArray(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+  shuffledQuestions = shuffleArray([...questions]);
+  currentQuestionIndex = 0;
+  score = 0;
+  wrongAnswers = [];
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("wrongList").classList.add("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+
+  if (currentQuestionIndex >= shuffledQuestions.length) {
+    showResult();
+    return;
+  }
+
+  const currentQuestion = shuffledQuestions[currentQuestionIndex];
+  const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+  const qEl = document.createElement("div");
+  qEl.classList.add("question");
+  qEl.innerText = `${currentQuestionIndex + 1}. ${currentQuestion.q}`;
+  quizDiv.appendChild(qEl);
+
+  const optionsDiv = document.createElement("div");
+  optionsDiv.classList.add("options");
+
+  shuffledOptions.forEach(opt => {
+    const optEl = document.createElement("div");
+    optEl.classList.add("option");
+    optEl.innerText = opt;
+    optEl.onclick = () => selectOption(optEl, currentQuestion.answer);
+    optionsDiv.appendChild(optEl);
+  });
+
+  quizDiv.appendChild(optionsDiv);
+}
+
+function selectOption(element, correctAnswer) {
+  const selected = document.querySelector(".option.selected");
+  if (selected) return; // Prevent re-selection
+  element.classList.add("selected");
+  const userAnswer = element.innerText;
+  if (userAnswer === correctAnswer) {
+    score++;
+  } else {
+    wrongAnswers.push({
+      question: shuffledQuestions[currentQuestionIndex].q,
+      yourAnswer: userAnswer,
+      correctAnswer: correctAnswer
+    });
+  }
+}
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  currentQuestionIndex++;
+  showQuestion();
+});
+
+document.getElementById("resetBtn").addEventListener("click", startQuiz);
+
+function showResult() {
+  const resultDiv = document.getElementById("result");
+  resultDiv.classList.remove("hidden");
+  resultDiv.innerHTML = `<h2>Your Score: ${score} / ${questions.length}</h2>
+                         <button onclick="showWrong()">Show Wrong Questions</button>`;
+  document.getElementById("quiz").innerHTML = "";
+}
+
+function showWrong() {
+  const wrongDiv = document.getElementById("wrongList");
+  wrongDiv.classList.remove("hidden");
+  if (wrongAnswers.length === 0) {
+    wrongDiv.innerHTML = "<h3>Perfect! You got everything right 🎉</h3>";
+  } else {
+    let html = "<h3>Wrong Questions:</h3><ul>";
+    wrongAnswers.forEach(w => {
+      html += `<li><b>Q:</b> ${w.question}<br>
+               <b>Your Answer:</b> ${w.yourAnswer}<br>
+               <b>Correct Answer:</b> ${w.correctAnswer}</li><br>`;
+    });
+    html += "</ul>";
+    wrongDiv.innerHTML = html;
+  }
+}
+
+startQuiz();
+</script>
+
+</body>
+</html>
